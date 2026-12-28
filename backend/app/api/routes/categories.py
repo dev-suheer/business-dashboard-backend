@@ -38,6 +38,7 @@ from app.expr.functions import ARITY
 from app.expr.help import FUNCTIONS
 from app.recon.excel import SheetFormatError
 from app.services import configs, templates
+from app.services.summary import summary
 from app.services.trace import Target, TraceTargetError, trace
 
 router = APIRouter(
@@ -105,6 +106,13 @@ class ConfigPublic(BaseModel):
     saved_at: datetime
     note: str
     config: CategoryConfig
+
+
+class SummaryPublic(BaseModel):
+    name: str
+    version: int
+    # The whole setup in words and as JSON, in Markdown, to give to an AI.
+    text: str
 
 
 class VersionPublic(BaseModel):
@@ -357,6 +365,29 @@ def read_config(key: str, session: SessionDep) -> ConfigPublic:
         saved_at=version.created_at,
         note=version.note,
         config=configs.config_of(version),
+    )
+
+
+@router.get("/{key}/summary", response_model=SummaryPublic)
+def read_summary(key: str, session: SessionDep) -> SummaryPublic:
+    """The setup runs use now, written out for an AI: what the system does, the
+    uploads, rates, rules, figures and report, the formula functions, and the
+    whole setup as JSON. It holds nothing of any run."""
+    category = _category(session, key)
+    version = category.current_version
+    if version is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"{key} has no setup yet")
+    return SummaryPublic(
+        name=category.name,
+        version=version.number,
+        text=summary(
+            name=category.name,
+            description=category.description,
+            version=version.number,
+            saved_at=version.created_at,
+            note=version.note,
+            config=configs.config_of(version),
+        ),
     )
 
 

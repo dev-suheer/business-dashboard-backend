@@ -53,6 +53,7 @@ All under `/api/v1`. Interactive docs are at `/docs`, and
 | `GET` | `/categories` | Every category, the files it takes and its current version |
 | `POST` | `/categories` | A new category, blank or a copy of another |
 | `GET` / `PUT` | `/categories/{key}/config` | The setup runs use; saving makes a new version |
+| `GET` | `/categories/{key}/summary` | The setup runs use, written out for an AI (*Copy for AI*); nothing of any run |
 | `POST` | `/categories/{key}/check` | The problems in a setup, and what each formula reads |
 | `POST` | `/categories/{key}/rename` | Rename a field, a figure or a column, with every formula, total and block that uses it; nothing is saved |
 | `GET` | `/categories/{key}/versions[/{n}]` | Saved versions |
